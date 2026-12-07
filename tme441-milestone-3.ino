@@ -12,7 +12,7 @@
 #include <Servo.h>
 #include <Encoder.h>
 #include "motor_control.h"
-
+//TEST TEST TEST 
 const int restAngle = 125; // Bigger numbers go down
 const int liftAngle = 35; //smaller raise the lift height
 const float rotations = 2.35; //Value used to determine how far open and closed the jaws actuate
