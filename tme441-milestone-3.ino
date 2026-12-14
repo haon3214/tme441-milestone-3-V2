@@ -1,52 +1,61 @@
-/* TME 441
-*  Milestone 3 - Object manipulation
-*
-*  This template includes example code to test your stepper and servo motors.
-*  Once you are done testing, you should create your own Arduino sketch and
-*  import the rest of your reusable code (motor_control.h and other *.ino files).
-* 
-*  @author Matthew Ford
-*  @version 2026
-*/
+/**
+ * TME 441 - Milestone 3: Object manipulation
+ *
+ * Tests the ultrasonic sensor, stepper motor, servo motor, and drive motors
+ * while autonomously approaching and lifting a block.
+ *
+ * @author Matthew Ford
+ * @version 2026
+ */
 #include <Stepper.h>
 #include <Servo.h>
 #include <Encoder.h>
 #include "motor_control.h"
-//TEST TEST TEST 
-const int restAngle = 125; // Bigger numbers go down
-const int liftAngle = 35; //smaller raise the lift height
-const float rotations = 2.35; //Value used to determine how far open and closed the jaws actuate
-// Global variables for the stepper motor homing function (see below)
-volatile bool swPressed = false;  // Flag to indicate if the limit switch is pressed
 
-// Initialize stepper motor with 2048 steps per revolution
-// Replace In1, In2, In3, In4 with the pin numbers connected to the stepper motor driver
+// Servo angles: larger values lower the lift and smaller values raise it.
+const int restAngle = 125;
+const int liftAngle = 35;
+
+// Stepper rotations used to open and close the jaws.
+const float rotations = 2.35;
+
+// Set by the limit-switch interrupt while the stepper is homing.
+volatile bool swPressed = false;
+
+// The stepper has 2048 steps per revolution.
 Stepper stm(2048, 22, 26, 24, 28);
 
-// Initialize servo motor
+// Servo motors for the lifting mechanism.
 Servo svm;
 Servo svm2;
+
+/**
+ * Run the object pickup and drop-off sequence once.
+ */
 int main(){
 init();
-initMotors();// Initialize the motors
-Serial.begin(115200);  // USB serial for debugging
+initMotors();
+Serial.begin(115200);  // Start serial output for debugging.
 delay(2000);
 svm.attach(52, 500, 2500);
 //svm2.attach(53, 500, 2500);
-  
-//Drive Function here
-  driveFunction(); // drive to the block
+
+  // Complete the block pickup and drop-off sequence.
+  driveFunction();
   servoLift(restAngle);
-  stepperMove(-rotations); // Clamp the block with the stepper
+  stepperMove(-rotations);
   delay(500);
-  servoLift(liftAngle); // Lift the block with the servo
+  servoLift(liftAngle);
   delay(500);
-  driveDistance(20);// Drive to the drop-off location
-  stepperMove(rotations); // Open the stepper to release the block
-  servoLift(restAngle); // Lower the block with the servo
-  
+  driveDistance(20);
+  stepperMove(rotations);
+  servoLift(restAngle);
+
 }
-//Drive function that navigates the robot 
+
+/**
+ * Measure the distance to the block and drive to it.
+ */
 void driveFunction() {
   Serial.println("Measuring distance");
 
@@ -60,8 +69,12 @@ void driveFunction() {
 
   delay(1000);
 }
-//Negative values close the jaws
-//Positive values open the jaws
+/**
+ * Rotate the jaw stepper.
+ *
+ * Negative values close the jaws and positive values open them.
+ * @param rotations Number of complete revolutions to move.
+ */
 void stepperMove(float rotations) {
   int steps = round(rotations * 2048);
 
@@ -70,9 +83,10 @@ void stepperMove(float rotations) {
 
   delay(1000);
 }
-
-
-//Lifts the jaws using the servo motor
+/**
+ * Move the lifting servo gradually to the requested angle.
+ * @param targetAngle Desired servo angle.
+ */
 void servoLift(int targetAngle) {
   int currentAngle = svm.read();
 
@@ -91,18 +105,18 @@ void servoLift(int targetAngle) {
 }
 
 /**
- * Take 10 range measurements and return the average without the lowest and highest values.
- * @return Average distance in centimeters
+ * Measure range to the target with an ultrasonic sensor.
+ * @return Distance in centimeters.
  */
 float rangeToFind() {
-  float distances[10]; //changed from int to float for accuracy
+  float distances[10];
 
   for (int i = 0; i < 10; i++) {
     distances[i] = rangeToTarget();
     delay(50);
   }
 
-  // Sort the measurements from smallest to largest
+  // Sort the measurements from smallest to largest.
   for (int i = 0; i < 10 - 1; i++) {
     for (int j = i + 1; j < 10; j++) {
       if (distances[j] < distances[i]) {
@@ -113,7 +127,7 @@ float rangeToFind() {
     }
   }
 
-  // Exclude the minimum and maximum values, then average the remaining 8
+  // Exclude the minimum and maximum values, then average the remaining 8.
   float sum = 0;
   for (int i = 1; i < 9; i++) {
     sum += distances[i];
@@ -149,7 +163,9 @@ void findStepperHome(Stepper s1, int SWITCH_PIN) {
   detachInterrupt(digitalPinToInterrupt(SWITCH_PIN));
 }
 
-// Interrupt to toggle limit switch
+/**
+ * Set the limit-switch state when the interrupt fires.
+ */
 void toggleSwitch() {
   swPressed = true;
 }
@@ -158,9 +174,9 @@ void toggleSwitch() {
  * Measure range to target with ultrasonic sensor
  * @return Range to target in centimeters
  */
-float rangeToTarget() { //changed to float
-  const int TRIG = 47;  // Purple Wire Pin connected to the ultrasonic sensor TRIG
-  const int ECHO = 45;  // Pin connected to the ultrasonic sensor ECHO
+float rangeToTarget() {
+  const int TRIG = 47;
+  const int ECHO = 45;
 
   pinMode(TRIG, OUTPUT);
   pinMode(ECHO, INPUT);

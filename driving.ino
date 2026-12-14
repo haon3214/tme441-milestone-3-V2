@@ -1,4 +1,4 @@
-//when calling put in cm we want in function
+// Mechanical and encoder constants used to convert between centimeters and encoder ticks.
 const float TRACK_WIDTH_CM = 16.9;
 const float WHEEL_DIAMETER_CM = 8.0;
 const float MOTOR_CPR = 48.0;
@@ -8,6 +8,10 @@ const float GEAR_RATIO = 34.01;
 const float TICKS_PER_CM =
   (MOTOR_CPR * GEAR_RATIO) / (PI * WHEEL_DIAMETER_CM);
 
+/**
+ * Drive forward or backward with acceleration, cruising, and deceleration.
+ * @param distanceCm Distance in centimeters; negative values reverse.
+ */
 void driveDistance(float distanceCm) {
   long target = lround(distanceCm * TICKS_PER_CM);
 
@@ -34,7 +38,7 @@ void driveDistance(float distanceCm) {
   if (rampTicks < 1) {
     rampTicks = 1;
   }
-  // Variables for recording speed and time
+  // Start values used for optional speed telemetry.
   unsigned long startTime = millis();
   unsigned long lastPrint = startTime;
 
@@ -147,7 +151,8 @@ void driveDistance(float distanceCm) {
 
 
 
-/* Rotate the robot by a specified angle.
+/**
+ * Rotate the robot by a specified angle.
  *
  * Positive angle = counterclockwise
  * Negative angle = clockwise
@@ -250,7 +255,10 @@ void rotateCCW(int angle_deg) {
   motorHalt(RMOTOR);
   resetPID();
 }
-//Constant driving mode for comparision
+/**
+ * Drive at a constant speed for comparison testing.
+ * @param distanceCm Distance in centimeters; negative values reverse.
+ */
 void driveConstant(float distanceCm) {
   long target = lround(distanceCm * TICKS_PER_CM);
 
@@ -352,28 +360,35 @@ void driveConstant(float distanceCm) {
 *    x     += ds * cos(theta)
 *    y     += ds * sin(theta)
 *
-*  updateOdometry() is called at the top of every driving loop (here and
-*  in pointToTag() in navigation.ino).
+*  updateOdometry() is called at the top of every driving loop.
 * ====================================================================== */
 
 float pose_x = 0, pose_y = 0, pose_theta = 0;  // [cm], [cm], [rad]
 long odo_last_l = 0, odo_last_r = 0;           // encoder counts at last update
 
-// Keep an angle between -pi and +pi
+/**
+ * Constrain an angle to the range from -pi to +pi radians.
+ * @param a Angle to normalize.
+ * @return Normalized angle.
+ */
 float wrapAngle(float a) {
   while (a > PI) a -= TWO_PI;
   while (a < -PI) a += TWO_PI;
   return a;
 }
 
-// Make the robot's current spot the origin (0, 0), facing 0
+/**
+ * Reset the odometry origin and heading to the robot's current position.
+ */
 void initOdometry() {
   odo_last_l = enc_l.read();
   odo_last_r = enc_r.read();
   pose_x = pose_y = pose_theta = 0;
 }
 
-// Add the wheel motion since the last call to the position estimate
+/**
+ * Update the estimated position and heading from encoder changes.
+ */
 void updateOdometry() {
   long l = enc_l.read(), r = enc_r.read();
   float dL = (l - odo_last_l) / TICKS_PER_CM;
@@ -387,7 +402,9 @@ void updateOdometry() {
   pose_y += ds * sin(pose_theta);
 }
 
-// Turn toward the start, drive straight to it, then face the start direction
+/**
+ * Turn toward the start, drive to it, and restore the original heading.
+ */
 void returnHome() {
   updateOdometry();
   float turn = wrapAngle(atan2(-pose_y, -pose_x) - pose_theta);
