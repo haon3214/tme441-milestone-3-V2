@@ -1,3 +1,11 @@
+/*
+ * @file driving.ino
+ * @brief Functions for driving the robot with acceleration and deceleration.
+ *
+ * @author Noah Humphrey, Sarah Lord, Nick French
+ * @version 2026
+*/
+
 // Mechanical and encoder constants used to convert between centimeters and encoder ticks.
 const float TRACK_WIDTH_CM = 16.9;
 const float WHEEL_DIAMETER_CM = 8.0;

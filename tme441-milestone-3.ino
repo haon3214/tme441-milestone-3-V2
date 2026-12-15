@@ -4,7 +4,7 @@
  * Tests the ultrasonic sensor, stepper motor, servo motor, and drive motors
  * while autonomously approaching and lifting a block.
  *
- * @author Matthew Ford
+ * @author Noah Humphrey, Sarah Lord, Nick French
  * @version 2026
  */
 #include <Stepper.h>
